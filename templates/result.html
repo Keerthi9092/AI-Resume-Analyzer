@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Analysis report | TalentLens{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('index') }}">New analysis</a> / Report{% endblock %}
+{% block content %}
+<div class="report-header">
+  <div><div class="eyebrow"><span class="eyebrow-line"></span> ANALYSIS COMPLETE</div><h1>Your resume <em>readout.</em></h1><p class="hero-copy">A structured view of your alignment with <strong>{{ report.job_title }}</strong>.</p></div>
+  <a class="secondary-button" href="{{ url_for('index') }}">＋ New analysis</a>
+</div>
+
+<div class="report-grid">
+  <section class="panel score-panel">
+    <span class="step-label">OVERALL ALIGNMENT</span>
+    <div class="score-ring" style="--score: {{ report.match_score }}%">
+      <div class="score-inner"><strong>{{ report.match_score }}<small>%</small></strong><span>MATCH SCORE</span></div>
+    </div>
+    <h2>{% if report.match_score >= 75 %}Strong alignment{% elif report.match_score >= 45 %}Some alignment{% else %}Opportunity to improve{% endif %}</h2>
+    <p>This score combines extracted skill coverage (70%) and TF-IDF text similarity (30%). It is an indicator, not a hiring prediction.</p>
+    <div class="score-details">
+      <div><span>Skill coverage</span><strong>{{ report.skill_score }}%</strong></div>
+      <div><span>Text similarity</span><strong>{{ report.text_similarity }}%</strong></div>
+      <div><span>Resume words</span><strong>{{ report.resume_word_count }}</strong></div>
+    </div>
+  </section>
+
+  <section class="panel breakdown-panel">
+    <div class="panel-heading compact"><div><span class="step-label">02 — SKILL BREAKDOWN</span><h2>What we found</h2></div></div>
+    <div class="stat-grid">
+      <div class="stat-box green"><strong>{{ report.matched_skills|length }}</strong><span>Matched skills</span></div>
+      <div class="stat-box coral"><strong>{{ report.missing_skills|length }}</strong><span>Skills to develop</span></div>
+      <div class="stat-box violet"><strong>{{ report.additional_skills|length }}</strong><span>Other resume skills</span></div>
+    </div>
+    <div class="skill-section">
+      <div class="skill-heading"><h3>Matched skills</h3><span class="pill green-pill">IN BOTH</span></div>
+      <div class="chips">{% for skill in report.matched_skills %}<span class="chip matched">{{ skill }}</span>{% else %}<p class="empty-text">No direct skill matches detected.</p>{% endfor %}</div>
+    </div>
+    <div class="skill-section">
+      <div class="skill-heading"><h3>Skills in the job description</h3><span class="pill coral-pill">GAPS</span></div>
+      <div class="chips">{% for skill in report.missing_skills %}<span class="chip missing">{{ skill }}</span>{% else %}<p class="empty-text">No missing skills detected from the supported skill list.</p>{% endfor %}</div>
+    </div>
+    <div class="skill-section">
+      <div class="skill-heading"><h3>Additional resume skills</h3><span class="pill violet-pill">EXTRA</span></div>
+      <div class="chips">{% for skill in report.additional_skills %}<span class="chip extra">{{ skill }}</span>{% else %}<p class="empty-text">No additional supported skills detected.</p>{% endfor %}</div>
+    </div>
+  </section>
+</div>
+
+<div class="lower-grid">
+  <section class="panel suggestions-panel">
+    <div class="panel-heading compact"><div><span class="step-label">03 — NEXT STEPS</span><h2>Ways to strengthen your resume</h2></div><span class="panel-symbol">✦</span></div>
+    {% for suggestion in report.suggestions %}
+    <div class="suggestion"><span>{{ loop.index|string }}</span><p>{{ suggestion }}</p></div>
+    {% endfor %}
+  </section>
+  <section class="panel skills-panel">
+    <div class="panel-heading compact"><div><span class="step-label">SKILL INVENTORY</span><h2>Detected by category</h2></div></div>
+    {% for group, skills in report.grouped_resume_skills.items() %}
+    <div class="category-row"><strong>{{ group }}</strong><div class="chips">{% for skill in skills %}<span class="chip neutral">{{ skill }}</span>{% endfor %}</div></div>
+    {% else %}
+    <p class="empty-text">No supported skills were detected. Try a text-based PDF with a skills section.</p>
+    {% endfor %}
+  </section>
+</div>
+<div class="disclaimer"><span>ⓘ</span><p><strong>Use this as a guide, not a verdict.</strong> The analyzer detects a predefined set of keywords and compares text patterns. It may miss synonyms, context, transferable skills or skills described differently. Verify the report and never add a skill you cannot demonstrate.</p></div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}New analysis | TalentLens{% endblock %}
+{% block breadcrumb %}New analysis{% endblock %}
+{% block content %}
+<div class="eyebrow"><span class="eyebrow-line"></span> RESUME INTELLIGENCE PLATFORM</div>
+<div class="hero-heading">
+  <div>
+    <h1>Make your next move<br><em>with clarity.</em></h1>
+    <p class="hero-copy">Understand how your resume aligns with a role. Get a clear skills breakdown and practical ways to strengthen your application.</p>
+  </div>
+  <div class="hero-orbit" aria-hidden="true"><div class="orbit-ring"></div><div class="orbit-core">✦</div><span class="orbit-tag tag-one">SKILLS</span><span class="orbit-tag tag-two">INSIGHTS</span><span class="orbit-tag tag-three">MATCH</span></div>
+</div>
+
+<div class="content-grid">
+  <section class="panel form-panel">
+    <div class="panel-heading">
+      <div><span class="step-label">01 — INPUTS</span><h2>Start an analysis</h2><p>Provide a resume and the role you're targeting.</p></div>
+      <span class="panel-symbol">↗</span>
+    </div>
+    <form action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data" id="analysisForm">
+      <label class="field-label" for="job_title">Target job title <span>OPTIONAL</span></label>
+      <input class="text-input" id="job_title" name="job_title" type="text" placeholder="e.g. Python Developer">
+
+      <label class="field-label field-spaced" for="resume">Upload your resume <span>PDF · MAX 8 MB</span></label>
+      <label class="upload-zone" for="resume">
+        <input type="file" id="resume" name="resume" accept=".pdf,application/pdf" required>
+        <span class="upload-icon">↑</span>
+        <strong id="fileName">Choose a PDF or drag it here</strong>
+        <small>Text-based PDF files work best. Scanned image PDFs are not supported yet.</small>
+        <span class="upload-browse">Browse files</span>
+      </label>
+
+      <label class="field-label field-spaced" for="job_description">Job description <span>REQUIRED</span></label>
+      <textarea class="text-input description-input" id="job_description" name="job_description" minlength="40" required placeholder="Paste the job responsibilities, required skills and qualifications here..."></textarea>
+      <div class="form-meta"><span>Minimum 40 characters</span><span id="charCount">0 characters</span></div>
+
+      <button class="primary-button" type="submit" id="submitButton"><span>Analyze resume</span><span class="button-arrow">↗</span></button>
+      <p class="form-note">By continuing, you confirm that you have permission to analyze this resume.</p>
+    </form>
+  </section>
+
+  <aside class="right-column">
+    <section class="insight-card">
+      <div class="insight-top"><span class="sparkle">✦</span><span>HOW IT WORKS</span></div>
+      <h3>Clarity over guesswork.</h3>
+      <p>TalentLens combines skill matching with text similarity to give you an explainable starting point.</p>
+      <div class="process-list">
+        <div><span>1</span><section><strong>Extract</strong><small>Read text from your PDF resume.</small></section></div>
+        <div><span>2</span><section><strong>Compare</strong><small>Find skills shared with the job description.</small></section></div>
+        <div><span>3</span><section><strong>Improve</strong><small>Review gaps and practical suggestions.</small></section></div>
+      </div>
+    </section>
+    <section class="metric-card">
+      <span class="metric-label">THE ANALYSIS BREAKDOWN</span>
+      <div class="metric-row"><span>Skill coverage</span><strong>70%</strong></div>
+      <div class="metric-bar"><i style="width:70%"></i></div>
+      <div class="metric-row"><span>Text similarity</span><strong>30%</strong></div>
+      <div class="metric-bar muted"><i style="width:30%"></i></div>
+      <small>Illustrative weighting used by this demo's scoring model.</small>
+    </section>
+  </aside>
+</div>
+
+{% if recent %}
+<section class="recent-section">
+  <div class="section-heading"><div><span class="step-label">YOUR WORKSPACE</span><h2>Recent analyses</h2></div><a href="{{ url_for('history') }}" class="text-link">View all <span>→</span></a></div>
+  <div class="recent-list">
+    {% for item in recent %}
+    <a class="recent-item" href="{{ url_for('result', analysis_id=item.id) }}">
+      <span class="file-icon">PDF</span>
+      <span class="recent-name"><strong>{{ item.job_title }}</strong><small>{{ item.filename }} · {{ item.created_at }}</small></span>
+      <span class="recent-score">{{ item.score }}<small>% match</small></span>
+      <span class="recent-arrow">↗</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
