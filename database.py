@@ -2,8 +2,10 @@ import json
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent / "resume_analyzer.db"
-
+if os.environ.get("VERCEL"):
+    DB_PATH = Path("/tmp") / "resume_analyzer.db"
+else:
+    DB_PATH = Path(__file__).resolve().parent / "resume_analyzer.db"
 
 def get_connection():
     connection = sqlite3.connect(DB_PATH)
